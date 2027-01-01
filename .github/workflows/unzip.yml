@@ -1,0 +1,18 @@
+name: unzip
+on: push
+permissions:
+  contents: write
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for z in *.zip; do unzip -o "$z"; rm "$z"; done
+          if [ ! -f index.html ]; then d=$(dirname "$(find . -path ./.github -prune -o -name index.html -print | head -n1)"); cp -a "$d"/. .; rm -rf "$d"; fi
+          rm -rf .github
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m Extract || true
+          git push
